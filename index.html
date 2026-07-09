@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công cụ Mass Upload Shopee & TikTok Seller Center</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-base: #080c14;
+            --bg-surface: rgba(17, 25, 40, 0.75);
+            --bg-card: rgba(23, 33, 53, 0.4);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-focus: rgba(99, 102, 241, 0.4);
+            
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.15);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            
+            --font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif;
+            --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.03) 0%, transparent 40%);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Glassmorphism Header */
+        header {
+            background: var(--bg-surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header-logo svg {
+            width: 2.25rem;
+            height: 2.25rem;
+            color: var(--primary);
+            filter: drop-shadow(0 0 8px var(--primary));
+        }
+
+        .header-logo h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-family: var(--font-family);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-disabled {
+            background: rgba(255, 255, 255, 0.03) !important;
+            color: var(--text-muted) !important;
+            cursor: not-allowed;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+
+        /* App Container */
+        .app-container {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            flex: 1;
+            height: calc(100vh - 66px);
+            overflow: hidden;
+        }
+
+        /* Sidebar Product List */
+        .sidebar {
+            border-right: 1px solid var(--border-color);
+            background: rgba(10, 15, 26, 0.6);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-search {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .search-wrapper {
+            position: relative;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            padding: 0.625rem 1rem 0.625rem 2.25rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 0.875rem;
+            transition: var(--transition-smooth);
+        }
+
+        .search-wrapper input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-glow);
+        }
+
+        .search-wrapper svg {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1rem;
+            height: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .list-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .checkbox-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-container input {
+            display: none;
+        }
+
+        .custom-checkbox {
+            width: 16px;
+            height: 16px;
+            border: 1.5px solid var(--text-secondary);
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+
+        .checkbox-container input:checked + .custom-checkbox {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .checkbox-container input:checked + .custom-checkbox::after {
+            content: '';
+            width: 4px;
+            height: 8px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg) translate(-1px, -1px);
+        }
+
+        .product-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .product-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.875rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            gap: 0.75rem;
+            position: relative;
+        }
+
+        .product-item:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            background: rgba(23, 33, 53, 0.6);
+        }
+
+        .product-item.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.08);
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.1);
+        }
+
+        .product-item-checkbox {
+            margin-top: 2px;
+        }
+
+        .product-item-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .product-item-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            line-height: 1.4;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-primary);
+        }
+
+        .product-item-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .product-item-sku {
+            font-family: monospace;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1px 4px;
+            border-radius: 3px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.125rem 0.375rem;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.675rem;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        /* Central Editor Panel */
+        .editor-panel {
+            background: rgba(12, 17, 29, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            text-align: center;
+        }
+
+        .empty-state svg {
+            width: 4rem;
+            height: 4rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            max-width: 400px;
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+
+        /* Bulk Edit Drawer Banner */
+        .bulk-edit-bar {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(16, 185, 129, 0.05) 100%);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+
+        .bulk-edit-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .bulk-edit-info h4 {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        /* Scrollable Form */
+        .editor-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .editor-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .editor-section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.75rem;
+        }
+
+        .editor-section-title svg {
+            width: 1.25rem;
+            height: 1.25rem;
+            color: var(--primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+        }
+
+        .form-full {
+            grid-column: span 2;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .required-indicator {
+            color: var(--danger);
+        }
+
+        .form-control {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            padding: 0.625rem 0.875rem;
+            font-family: var(--font-family);
+            font-size: 0.875rem;
+            transition: var(--transition-smooth);
+            width: 100%;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-glow);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+            line-height: 1.5;
+        }
+
+        /* Dimension Inputs Group */
+        .dimension-group {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+        }
+
+        /* Checkbox list for Shipping channels */
+        .shipping-channels-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .shipping-channel-item {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .shipping-channel-item:hover {
+            border-color: rgba(255,255,255,0.15);
+            background: rgba(0,0,0,0.3);
+        }
+
+        /* Images Preview Grid */
+        .images-preview-grid {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .image-preview-container {
+            width: 70px;
+            height: 70px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: #111;
+            position: relative;
+        }
+
+        .image-preview-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Variation Table Styles */
+        .variations-table-wrapper {
+            overflow-x: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        table.variations-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8125rem;
+            text-align: left;
+        }
+
+        table.variations-table th {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        table.variations-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        table.variations-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .variation-thumb {
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 4px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Floating Save Status Indicator */
+        .editor-footer {
+            border-top: 1px solid var(--border-color);
+            padding: 1.25rem 2rem;
+            background: rgba(10, 15, 26, 0.8);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* Modal styling */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition-smooth);
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: #0f1624;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            padding: 2.25rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transform: scale(0.95);
+            transition: var(--transition-smooth);
+            text-align: center;
+        }
+
+        .modal-overlay.open .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            width: 3.5rem;
+            height: 3.5rem;
+            margin: 0 auto 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .modal-icon-success {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .modal-icon-progress {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary);
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .modal-desc {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            line-height: 1.6;
+            margin-bottom: 1.75rem;
+        }
+
+        .modal-download-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .download-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.875rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--text-primary);
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transition-smooth);
+        }
+
+        .download-btn:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--primary);
+        }
+
+        .download-btn svg {
+            width: 1.25rem;
+            height: 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        .download-btn:hover svg {
+            color: var(--primary);
+            transform: translateY(1px);
+        }
+
+        .close-modal-btn {
+            margin-top: 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            text-decoration: underline;
+        }
+
+        .close-modal-btn:hover {
+            color: var(--text-secondary);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .toast {
+            background: #101827;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            min-width: 300px;
+            animation: slideInRight 0.25s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast-success {
+            border-left: 4px solid var(--success);
+        }
+        
+        .toast-info {
+            border-left: 4px solid var(--primary);
+        }
+
+        .toast-success svg {
+            color: var(--success);
+        }
+
+        .toast-info svg {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="header-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l-7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+            <div>
+                <h1>Mass Upload Tool</h1>
+                <p style="font-size: 0.75rem; color: var(--text-secondary)">Shopee & TikTok Seller Center Parser</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-secondary" onclick="reloadProducts()">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path>
+                </svg>
+                Tải lại nguồn
+            </button>
+            <button class="btn btn-primary" onclick="exportData()" id="export-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"></path>
+                </svg>
+                Xuất file Excel
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="app-container">
+        
+        <!-- Sidebar Product List -->
+        <div class="sidebar">
+            <div class="sidebar-search">
+                <div class="search-wrapper">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Tìm kiếm sản phẩm..." oninput="filterProducts()">
+                </div>
+                <div class="list-actions">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="select-all-checkbox" onchange="toggleSelectAll(this)">
+                        <span class="custom-checkbox"></span>
+                        Chọn tất cả (<span id="selected-count">0</span>)
+                    </label>
+                    <span id="product-total-info">Đang tải...</span>
+                </div>
+            </div>
+            
+            <div class="product-list" id="products-list-container">
+                <!-- Rendered dynamically -->
+            </div>
+        </div>
+
+        <!-- Central Editor Panel -->
+        <div class="editor-panel">
+            
+            <!-- Bulk Edit Bar (Shown when multiple selected) -->
+            <div class="bulk-edit-bar" id="bulk-edit-bar" style="display: none;">
+                <div class="bulk-edit-info">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color: var(--primary);">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"></path>
+                    </svg>
+                    <div>
+                        <h4 id="bulk-edit-title">Sửa hàng loạt (0 sản phẩm được chọn)</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-secondary)">Thay đổi các thuộc tính này cho toàn bộ sản phẩm đang chọn</p>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.75rem;">
+                    <button class="btn btn-secondary" onclick="clearSelection()" style="padding: 0.5rem 1rem;">Hủy chọn</button>
+                    <button class="btn btn-primary" onclick="applyBulkChanges()" style="padding: 0.5rem 1rem;">Áp dụng thay đổi</button>
+                </div>
+            </div>
+
+            <!-- Scrollable Edit Form -->
+            <div class="editor-scroll" id="editor-content-area">
+                <!-- Shows empty state initially, otherwise show form -->
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 111.063.852l-.708 2.836a.75.75 0 001.063.852l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"></path>
+                    </svg>
+                    <h3>Chưa chọn sản phẩm</h3>
+                    <p>Hãy chọn một sản phẩm từ danh sách bên trái để chỉnh sửa chi tiết, hoặc tick chọn nhiều sản phẩm để chỉnh sửa hàng loạt.</p>
+                </div>
+            </div>
+            
+            <div class="editor-footer" id="editor-footer" style="display: none;">
+                <span id="save-status" style="margin-right: auto; align-self: center; font-size: 0.8125rem; color: var(--text-secondary);"></span>
+                <button class="btn btn-primary" onclick="saveCurrentProductChanges()">Lưu thay đổi</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal-overlay" id="export-modal">
+        <div class="modal-content">
+            <div class="modal-icon modal-icon-progress" id="modal-status-icon">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path>
+                </svg>
+            </div>
+            <h3 class="modal-title" id="modal-title">Đang xuất file Excel...</h3>
+            <p class="modal-desc" id="modal-desc">Đang điền dữ liệu sản phẩm vào các bản mẫu Shopee & TikTok Seller Center.</p>
+            
+            <div class="modal-download-actions" id="modal-download-actions" style="display: none;">
+                <a href="/api/download/shopee" class="download-btn">
+                    <span style="display: flex; align-items: center; gap: 0.75rem;">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="color: #ea580c">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m.75 12l3 3m0 0l3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"></path>
+                        </svg>
+                        Tải File Mass Upload Shopee
+                    </span>
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"></path>
+                    </svg>
+                </a>
+                <a href="/api/download/tiktok" class="download-btn">
+                    <span style="display: flex; align-items: center; gap: 0.75rem;">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="color: #a855f7">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m.75 12l3 3m0 0l3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"></path>
+                        </svg>
+                        Tải File Mass Upload TikTok
+                    </span>
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"></path>
+                    </svg>
+                </a>
+            </div>
+            
+            <button class="close-modal-btn" onclick="closeExportModal()">Đóng cửa sổ</button>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Area -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Javascript Logic -->
+    <script>
+        let products = [];
+        let filteredProductsList = [];
+        let metadata = {
+            tiktok_categories: [],
+            tiktok_brands: [],
+            shopee_categories: []
+        };
+        let selectedProductIds = new Set();
+        let currentActiveProductId = null;
+        let mode = 'single'; // 'single' or 'bulk'
+
+        // On Load
+        window.addEventListener('DOMContentLoaded', async () => {
+            await fetchMetadata();
+            await fetchProducts();
+        });
+
+        async function fetchMetadata() {
+            try {
+                const response = await fetch('/api/metadata');
+                if (response.ok) {
+                    metadata = await response.json();
+                } else {
+                    showToast('Không thể tải danh sách ngành hàng / nhãn hiệu mẫu.', 'info');
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('Lỗi kết nối máy chủ khi tải metadata.', 'info');
+            }
+        }
+
+        async function fetchProducts() {
+            const container = document.getElementById('products-list-container');
+            container.innerHTML = '<div class="empty-state"><p>Đang tải danh sách sản phẩm...</p></div>';
+            
+            try {
+                const response = await fetch('/api/products');
+                if (response.ok) {
+                    products = await response.json();
+                    filteredProductsList = [...products];
+                    selectedProductIds.clear();
+                    document.getElementById('selected-count').innerText = '0';
+                    document.getElementById('select-all-checkbox').checked = false;
+                    renderProductList();
+                    updateProductTotalInfo();
+                    showToast('Đã tải thành công ' + products.length + ' sản phẩm từ nguồn.', 'success');
+                } else {
+                    container.innerHTML = '<div class="empty-state"><p style="color: var(--danger)">Lỗi khi đọc file nguồn excel.</p></div>';
+                }
+            } catch (e) {
+                console.error(e);
+                container.innerHTML = '<div class="empty-state"><p style="color: var(--danger)">Không thể kết nối tới server.</p></div>';
+            }
+        }
+
+        function reloadProducts() {
+            fetchProducts();
+            currentActiveProductId = null;
+            renderEmptyState();
+        }
+
+        function updateProductTotalInfo() {
+            document.getElementById('product-total-info').innerText = products.length + ' sản phẩm';
+        }
+
+        function renderProductList() {
+            const container = document.getElementById('products-list-container');
+            if (filteredProductsList.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>Không tìm thấy sản phẩm nào</p></div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            filteredProductsList.forEach(prod => {
+                const isChecked = selectedProductIds.has(prod.id);
+                const isActive = currentActiveProductId === prod.id;
+                
+                // Check if missing important fields (like categories, dimensions, base_sku)
+                const isMissing = !prod.category_shopee || !prod.category_tiktok || !prod.base_sku || prod.weight_g <= 0;
+                const statusBadge = isMissing 
+                    ? '<span class="badge badge-warning">Thiếu tin</span>'
+                    : '<span class="badge badge-success">Sẵn sàng</span>';
+
+                const div = document.createElement('div');
+                div.className = `product-item ${isActive ? 'active' : ''}`;
+                div.onclick = (e) => {
+                    // If target is checkbox or label, don't trigger click selection
+                    if (e.target.closest('.checkbox-container')) return;
+                    selectProduct(prod.id);
+                };
+
+                div.innerHTML = `
+                    <div class="product-item-checkbox">
+                        <label class="checkbox-container" onclick="event.stopPropagation()">
+                            <input type="checkbox" class="prod-check" data-id="${prod.id}" ${isChecked ? 'checked' : ''} onchange="toggleSelectProduct('${prod.id}', this.checked)">
+                            <span class="custom-checkbox"></span>
+                        </label>
+                    </div>
+                    <div class="product-item-content">
+                        <div class="product-item-title" title="${prod.name}">${prod.name}</div>
+                        <div class="product-item-meta">
+                            <span class="product-item-sku">${prod.base_sku || 'Chưa có SKU'}</span>
+                            <span style="font-size: 0.75rem">${prod.variations.length} phân loại</span>
+                            ${statusBadge}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function filterProducts() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            if (!query) {
+                filteredProductsList = [...products];
+            } else {
+                filteredProductsList = products.filter(p => 
+                    p.name.toLowerCase().includes(query) || 
+                    p.base_sku.toLowerCase().includes(query)
+                );
+            }
+            renderProductList();
+        }
+
+        function toggleSelectProduct(id, checked) {
+            if (checked) {
+                selectedProductIds.add(id);
+            } else {
+                selectedProductIds.delete(id);
+            }
+            
+            document.getElementById('selected-count').innerText = selectedProductIds.size;
+            
+            // If multiple products are selected, switch editor panel to bulk mode
+            if (selectedProductIds.size > 1) {
+                switchToBulkMode();
+            } else if (selectedProductIds.size === 1) {
+                // If exactly 1 is selected, we can load it in single edit mode
+                const singleId = Array.from(selectedProductIds)[0];
+                selectProduct(singleId);
+            } else {
+                if (currentActiveProductId) {
+                    selectProduct(currentActiveProductId);
+                } else {
+                    renderEmptyState();
+                }
+            }
+            
+            // Check state of select all checkbox
+            const selectAllCheck = document.getElementById('select-all-checkbox');
+            const totalOnScreen = filteredProductsList.length;
+            const checkedOnScreen = filteredProductsList.filter(p => selectedProductIds.has(p.id)).length;
+            selectAllCheck.checked = totalOnScreen > 0 && checkedOnScreen === totalOnScreen;
+        }
+
+        function toggleSelectAll(checkbox) {
+            const checked = checkbox.checked;
+            filteredProductsList.forEach(p => {
+                if (checked) {
+                    selectedProductIds.add(p.id);
+                } else {
+                    selectedProductIds.delete(p.id);
+                }
+            });
+            
+            // Update individual checkboxes visually
+            document.querySelectorAll('.prod-check').forEach(chk => {
+                chk.checked = checked;
+            });
+            
+            document.getElementById('selected-count').innerText = selectedProductIds.size;
+            
+            if (selectedProductIds.size > 1) {
+                switchToBulkMode();
+            } else if (selectedProductIds.size === 1) {
+                const singleId = Array.from(selectedProductIds)[0];
+                selectProduct(singleId);
+            } else {
+                renderEmptyState();
+            }
+        }
+
+        function clearSelection() {
+            selectedProductIds.clear();
+            document.getElementById('select-all-checkbox').checked = false;
+            document.getElementById('selected-count').innerText = '0';
+            
+            // Update checkboxes
+            document.querySelectorAll('.prod-check').forEach(chk => {
+                chk.checked = false;
+            });
+            
+            if (currentActiveProductId) {
+                selectProduct(currentActiveProductId);
+            } else {
+                renderEmptyState();
+            }
+        }
+
+        function selectProduct(id) {
+            currentActiveProductId = id;
+            mode = 'single';
+            
+            // Hide bulk banner
+            document.getElementById('bulk-edit-bar').style.display = 'none';
+            document.getElementById('editor-footer').style.display = 'flex';
+            
+            // Highlight item in sidebar list
+            document.querySelectorAll('.product-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Find active element and add active class
+            renderProductList(); // Re-render to ensure selection highlights
+            
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+
+            renderSingleProductForm(prod);
+        }
+
+        function renderEmptyState() {
+            document.getElementById('bulk-edit-bar').style.display = 'none';
+            document.getElementById('editor-footer').style.display = 'none';
+            document.getElementById('editor-content-area').innerHTML = `
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 111.063.852l-.708 2.836a.75.75 0 001.063.852l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"></path>
+                    </svg>
+                    <h3>Chưa chọn sản phẩm</h3>
+                    <p>Hãy chọn một sản phẩm từ danh sách bên trái để chỉnh sửa chi tiết, hoặc tick chọn nhiều sản phẩm để chỉnh sửa hàng loạt.</p>
+                </div>
+            `;
+        }
+
+        function switchToBulkMode() {
+            mode = 'bulk';
+            document.getElementById('editor-footer').style.display = 'none';
+            
+            const banner = document.getElementById('bulk-edit-bar');
+            banner.style.display = 'flex';
+            document.getElementById('bulk-edit-title').innerText = `Sửa hàng loạt (${selectedProductIds.size} sản phẩm được chọn)`;
+            
+            renderBulkEditForm();
+        }
+
+        // HTML templates rendering
+        function renderSingleProductForm(prod) {
+            const container = document.getElementById('editor-content-area');
+            
+            // Shopee categories options
+            let shopeeCatOpts = '<option value="">-- Chọn ngành hàng Shopee --</option>';
+            metadata.shopee_categories.forEach(cat => {
+                const selected = prod.category_shopee === cat.id ? 'selected' : '';
+                shopeeCatOpts += `<option value="${cat.id}" ${selected}>${cat.id} - ${cat.name}</option>`;
+            });
+
+            // TikTok categories options
+            let tiktokCatOpts = '<option value="">-- Chọn ngành hàng TikTok --</option>';
+            metadata.tiktok_categories.forEach(cat => {
+                const selected = prod.category_tiktok === cat.name ? 'selected' : '';
+                tiktokCatOpts += `<option value="${cat.name}" ${selected}>${cat.name}</option>`;
+            });
+
+            // TikTok brands options
+            let tiktokBrandOpts = '';
+            metadata.tiktok_brands.forEach(br => {
+                const selected = prod.brand_tiktok === br.label ? 'selected' : '';
+                tiktokBrandOpts += `<option value="${br.label}" ${selected}>${br.label}</option>`;
+            });
+
+            // Variation rows
+            let varRows = '';
+            prod.variations.forEach((v, vIdx) => {
+                const imgTag = v.variation_1_image 
+                    ? `<img src="${v.variation_1_image}" class="variation-thumb">` 
+                    : `<span style="color: var(--text-muted)">Không ảnh</span>`;
+
+                varRows += `
+                    <tr>
+                        <td>${vIdx + 1}</td>
+                        <td>${imgTag}</td>
+                        <td>
+                            <strong style="color: var(--primary)">${v.variation_1_value || 'N/A'}</strong>
+                            ${v.variation_2_value ? `<br><span style="color: var(--text-secondary)">Size: ${v.variation_2_value}</span>` : ''}
+                        </td>
+                        <td>
+                            <input type="number" class="form-control var-price" data-index="${vIdx}" value="${v.price}" style="width: 100px; padding: 4px 8px;">
+                        </td>
+                        <td>
+                            <input type="number" class="form-control var-stock" data-index="${vIdx}" value="${v.stock}" style="width: 80px; padding: 4px 8px;">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control var-sku" data-index="${vIdx}" value="${v.sku}" style="font-family: monospace; padding: 4px 8px;">
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // Image list
+            let imagePreviews = '';
+            prod.images.forEach(img => {
+                imagePreviews += `
+                    <div class="image-preview-container" title="${img}">
+                        <img src="${img}" onerror="this.src='https://placehold.co/70x70?text=Lỗi ảnh'">
+                    </div>
+                `;
+            });
+
+            container.innerHTML = `
+                <!-- Thông tin cơ bản -->
+                <div class="editor-section">
+                    <div class="editor-section-title">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Thông tin cơ bản sản phẩm
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group form-full">
+                            <label>Tên sản phẩm <span class="required-indicator">*</span></label>
+                            <input type="text" id="edit-prod-name" class="form-control" value="${escapeHtml(prod.name)}">
+                        </div>
+                        <div class="form-group form-full">
+                            <label>Mô tả chi tiết <span class="required-indicator">*</span></label>
+                            <textarea id="edit-prod-desc" class="form-control" rows="8">${escapeHtml(prod.description)}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>SKU Gốc (Base SKU) <span class="required-indicator">*</span></label>
+                            <input type="text" id="edit-prod-sku" class="form-control" value="${escapeHtml(prod.base_sku)}" oninput="updateVariationSKUPrefix(this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>Liên kết nguồn</label>
+                            <input type="text" class="form-control" value="${escapeHtml(prod.source_link)}" disabled style="opacity: 0.6">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phân loại ngành hàng & Thương hiệu -->
+                <div class="editor-section">
+                    <div class="editor-section-title">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581a1.125 1.125 0 001.591 0l4.318-4.318a1.125 1.125 0 000-1.591L9.568 3z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"></path></svg>
+                        Phân loại sàn thương mại
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Ngành hàng Shopee <span class="required-indicator">*</span></label>
+                            <select id="edit-prod-shopee-cat" class="form-control">${shopeeCatOpts}</select>
+                        </div>
+                        <div class="form-group">
+                            <label>Ngành hàng TikTok Shop <span class="required-indicator">*</span></label>
+                            <select id="edit-prod-tiktok-cat" class="form-control">${tiktokCatOpts}</select>
+                        </div>
+                        <div class="form-group">
+                            <label>Thương hiệu TikTok Shop</label>
+                            <select id="edit-prod-tiktok-brand" class="form-control">${tiktokBrandOpts}</select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vận chuyển & Kích thước -->
+                <div class="editor-section">
+                    <div class="editor-section-title">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 18.75h7.5M12 15.75h.008v.008H12v-.008z"></path></svg>
+                        Vận chuyển & Kích thước đóng gói
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Cân nặng đóng gói (grams) <span class="required-indicator">*</span></label>
+                            <input type="number" id="edit-prod-weight" class="form-control" value="${prod.weight_g}">
+                        </div>
+                        <div class="form-group">
+                            <label>Kích thước đóng gói (cm)</label>
+                            <div class="dimension-group">
+                                <input type="number" id="edit-prod-length" class="form-control" placeholder="Dài" value="${prod.length_cm}" title="Chiều dài">
+                                <input type="number" id="edit-prod-width" class="form-control" placeholder="Rộng" value="${prod.width_cm}" title="Chiều rộng">
+                                <input type="number" id="edit-prod-height" class="form-control" placeholder="Cao" value="${prod.height_cm}" title="Chiều cao">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group form-full" style="margin-top: 0.5rem;">
+                            <label>Đơn vị vận chuyển (Chỉ áp dụng Shopee)</label>
+                            <div class="shipping-channels-list">
+                                <label class="shipping-channel-item">
+                                    <input type="checkbox" class="shipping-check" data-id="5000" ${prod.shipping_shopee["5000"] === "Mở" ? "checked" : ""}>
+                                    Hỏa Tốc
+                                </label>
+                                <label class="shipping-channel-item">
+                                    <input type="checkbox" class="shipping-check" data-id="5001" ${prod.shipping_shopee["5001"] === "Mở" ? "checked" : ""}>
+                                    Nhanh
+                                </label>
+                                <label class="shipping-channel-item">
+                                    <input type="checkbox" class="shipping-check" data-id="5004" ${prod.shipping_shopee["5004"] === "Mở" ? "checked" : ""}>
+                                    Hàng Cồng Kềnh
+                                </label>
+                                <label class="shipping-channel-item">
+                                    <input type="checkbox" class="shipping-check" data-id="50039" ${prod.shipping_shopee["50039"] === "Mở" ? "checked" : ""}>
+                                    Viettel Smartbox
+                                </label>
+                                <label class="shipping-channel-item">
+                                    <input type="checkbox" class="shipping-check" data-id="50052" ${prod.shipping_shopee["50052"] === "Mở" ? "checked" : ""}>
+                                    SPX Box
+                                </label>
+                                <label class="shipping-channel-item">
+                                    <input type="checkbox" class="shipping-check" data-id="50053" ${prod.shipping_shopee["50053"] === "Mở" ? "checked" : ""}>
+                                    Điểm Nhận Hàng
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ảnh sản phẩm -->
+                <div class="editor-section">
+                    <div class="editor-section-title">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"></path></svg>
+                        Hình ảnh sản phẩm (${prod.images.length} hình ảnh)
+                    </div>
+                    <div class="images-preview-grid">
+                        ${imagePreviews}
+                    </div>
+                </div>
+
+                <!-- Variations List -->
+                <div class="editor-section">
+                    <div class="editor-section-title">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110 6v2.25a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 8.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25A2.25 2.25 0 0113.5 8.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"></path></svg>
+                        Danh sách phiên bản phân loại (${prod.variations.length})
+                    </div>
+                    <div class="variations-table-wrapper">
+                        <table class="variations-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">STT</th>
+                                    <th style="width: 70px;">Hình ảnh</th>
+                                    <th>Thông số phân loại</th>
+                                    <th>Giá bán (đ)</th>
+                                    <th>Tồn kho</th>
+                                    <th>SKU Phân loại</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${varRows}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBulkEditForm() {
+            const container = document.getElementById('editor-content-area');
+
+            // Shopee categories options
+            let shopeeCatOpts = '<option value="">-- [Giữ nguyên hiện tại] --</option>';
+            metadata.shopee_categories.forEach(cat => {
+                shopeeCatOpts += `<option value="${cat.id}">${cat.id} - ${cat.name}</option>`;
+            });
+
+            // TikTok categories options
+            let tiktokCatOpts = '<option value="">-- [Giữ nguyên hiện tại] --</option>';
+            metadata.tiktok_categories.forEach(cat => {
+                tiktokCatOpts += `<option value="${cat.name}">${cat.name}</option>`;
+            });
+
+            // TikTok brands options
+            let tiktokBrandOpts = '<option value="">-- [Giữ nguyên hiện tại] --</option>';
+            metadata.tiktok_brands.forEach(br => {
+                tiktokBrandOpts += `<option value="${br.label}">${br.label}</option>`;
+            });
+
+            container.innerHTML = `
+                <div class="editor-section">
+                    <div class="editor-section-title" style="color: var(--primary)">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"></path></svg>
+                        Thiết lập thông số hàng loạt
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group form-full">
+                            <p style="font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                                Các trường bỏ trống sẽ <strong>không thay đổi</strong> giá trị gốc của từng sản phẩm.
+                            </p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Ngành hàng Shopee (Mới)</label>
+                            <select id="bulk-shopee-cat" class="form-control">${shopeeCatOpts}</select>
+                        </div>
+                        <div class="form-group">
+                            <label>Ngành hàng TikTok Shop (Mới)</label>
+                            <select id="bulk-tiktok-cat" class="form-control">${tiktokCatOpts}</select>
+                        </div>
+                        <div class="form-group">
+                            <label>Thương hiệu TikTok Shop (Mới)</label>
+                            <select id="bulk-tiktok-brand" class="form-control">${tiktokBrandOpts}</select>
+                        </div>
+                        <div class="form-group">
+                            <label>Cân nặng đóng gói (grams)</label>
+                            <input type="number" id="bulk-weight" class="form-control" placeholder="Ví dụ: 200">
+                        </div>
+                        <div class="form-group">
+                            <label>Kích thước đóng gói (cm)</label>
+                            <div class="dimension-group">
+                                <input type="number" id="bulk-length" class="form-control" placeholder="Dài">
+                                <input type="number" id="bulk-width" class="form-control" placeholder="Rộng">
+                                <input type="number" id="bulk-height" class="form-control" placeholder="Cao">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Giá trị Tồn kho chung</label>
+                            <input type="number" id="bulk-stock" class="form-control" placeholder="Ví dụ: 100">
+                        </div>
+                        <div class="form-group form-full">
+                            <label>Tiền tố SKU gốc chung (Prefix)</label>
+                            <input type="text" id="bulk-sku-prefix" class="form-control" placeholder="Ví dụ: BJ (Tên SKU sẽ sinh theo dạng: BJ-MãSố-Màu-Size)">
+                        </div>
+                        
+                        <div class="form-group form-full" style="margin-top: 0.5rem;">
+                            <label>Đơn vị vận chuyển (Chỉ áp dụng Shopee)</label>
+                            <div class="shipping-channels-list">
+                                <label class="shipping-channel-item">
+                                    <input type="checkbox" class="bulk-shipping-check" data-id="5000">
+                                    Hỏa Tốc
+                                </label>
+                                <label class="shipping-channel-item">
+                                    <input type="checkbox" class="bulk-shipping-check" data-id="5001" checked>
+                                    Nhanh
+                                </label>
+                                <label class="shipping-channel-item">
+                                    <input type="checkbox" class="bulk-shipping-check" data-id="5004">
+                                    Hàng Cồng Kềnh
+                                </label>
+                                <label class="shipping-channel-item">
+                                    <input type="checkbox" class="bulk-shipping-check" data-id="50039">
+                                    Viettel Smartbox
+                                </label>
+                                <label class="shipping-channel-item">
+                                    <input type="checkbox" class="bulk-shipping-check" data-id="50052">
+                                    SPX Box
+                                </label>
+                                <label class="shipping-channel-item">
+                                    <input type="checkbox" class="bulk-shipping-check" data-id="50053">
+                                    Điểm Nhận Hàng
+                                </label>
+                            </div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; display: block;">
+                                * Lưu ý: Trạng thái tick sẽ ghi đè cấu hình vận chuyển hiện tại.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Logic functions
+        function updateVariationSKUPrefix(newBaseSku) {
+            // Automatically update variation SKUs inside table based on parent Base SKU
+            const prod = products.find(p => p.id === currentActiveProductId);
+            if (!prod) return;
+
+            const baseSkuSafe = newBaseSku.trim().toUpperCase();
+            const varInputs = document.querySelectorAll('.var-sku');
+            
+            varInputs.forEach(input => {
+                const idx = parseInt(input.getAttribute('data-index'));
+                const v = prod.variations[idx];
+                
+                const v1_safe = makeSkuSafe(v.variation_1_value);
+                const v2_safe = makeSkuSafe(v.variation_2_value);
+                
+                let parts = [baseSkuSafe];
+                if (v1_safe) parts.push(v1_safe);
+                if (v2_safe) parts.push(v2_safe);
+                
+                input.value = parts.join('-');
+            });
+        }
+
+        function saveCurrentProductChanges() {
+            if (!currentActiveProductId) return;
+            
+            const prod = products.find(p => p.id === currentActiveProductId);
+            if (!prod) return;
+
+            // Retrieve form values
+            const name = document.getElementById('edit-prod-name').value.trim();
+            const desc = document.getElementById('edit-prod-desc').value.trim();
+            const baseSku = document.getElementById('edit-prod-sku').value.trim().toUpperCase();
+            
+            const shopeeCat = document.getElementById('edit-prod-shopee-cat').value;
+            const tiktokCat = document.getElementById('edit-prod-tiktok-cat').value;
+            const tiktokBrand = document.getElementById('edit-prod-tiktok-brand').value;
+            
+            const weight = parseInt(document.getElementById('edit-prod-weight').value) || 0;
+            const length = parseInt(document.getElementById('edit-prod-length').value) || 0;
+            const width = parseInt(document.getElementById('edit-prod-width').value) || 0;
+            const height = parseInt(document.getElementById('edit-prod-height').value) || 0;
+
+            if (!name || !desc || !baseSku) {
+                showToast('Vui lòng điền đầy đủ Tên, Mô tả và SKU gốc.', 'info');
+                return;
+            }
+
+            // Shipping
+            const shipping = {};
+            document.querySelectorAll('.shipping-check').forEach(chk => {
+                const id = chk.getAttribute('data-id');
+                shipping[id] = chk.checked ? 'Mở' : 'Tắt';
+            });
+
+            // Variations
+            const varPrices = document.querySelectorAll('.var-price');
+            const varStocks = document.querySelectorAll('.var-stock');
+            const varSkus = document.querySelectorAll('.var-sku');
+
+            const variationsUpdated = [...prod.variations];
+            varPrices.forEach((input) => {
+                const idx = parseInt(input.getAttribute('data-index'));
+                variationsUpdated[idx].price = parseInt(input.value) || 0;
+            });
+            varStocks.forEach((input) => {
+                const idx = parseInt(input.getAttribute('data-index'));
+                variationsUpdated[idx].stock = parseInt(input.value) || 0;
+            });
+            varSkus.forEach((input) => {
+                const idx = parseInt(input.getAttribute('data-index'));
+                variationsUpdated[idx].sku = input.value.trim().toUpperCase();
+            });
+
+            // Update product object
+            prod.name = name;
+            prod.description = desc;
+            prod.base_sku = baseSku;
+            prod.category_shopee = shopeeCat;
+            prod.category_tiktok = tiktokCat;
+            prod.brand_tiktok = tiktokBrand;
+            prod.weight_g = weight;
+            prod.length_cm = length;
+            prod.width_cm = width;
+            prod.height_cm = height;
+            prod.shipping_shopee = shipping;
+            prod.variations = variationsUpdated;
+
+            // Re-render sidebar items
+            renderProductList();
+            
+            const saveStatus = document.getElementById('save-status');
+            saveStatus.innerText = 'Đã lưu thay đổi tạm thời!';
+            setTimeout(() => {
+                if (saveStatus.innerText === 'Đã lưu thay đổi tạm thời!') {
+                    saveStatus.innerText = '';
+                }
+            }, 3000);
+            
+            showToast('Đã cập nhật sản phẩm thành công.', 'success');
+        }
+
+        function applyBulkChanges() {
+            if (selectedProductIds.size === 0) return;
+
+            const shopeeCat = document.getElementById('bulk-shopee-cat').value;
+            const tiktokCat = document.getElementById('bulk-tiktok-cat').value;
+            const tiktokBrand = document.getElementById('bulk-tiktok-brand').value;
+            
+            const weightVal = document.getElementById('bulk-weight').value;
+            const lenVal = document.getElementById('bulk-length').value;
+            const widVal = document.getElementById('bulk-width').value;
+            const heiVal = document.getElementById('bulk-height').value;
+            const stockVal = document.getElementById('bulk-stock').value;
+            const skuPrefix = document.getElementById('bulk-sku-prefix').value.trim();
+
+            const bulkShipping = {};
+            document.querySelectorAll('.bulk-shipping-check').forEach(chk => {
+                const id = chk.getAttribute('data-id');
+                bulkShipping[id] = chk.checked ? 'Mở' : 'Tắt';
+            });
+
+            // Apply to all selected products
+            products.forEach(p => {
+                if (!selectedProductIds.has(p.id)) return;
+
+                if (shopeeCat) p.category_shopee = shopeeCat;
+                if (tiktokCat) p.category_tiktok = tiktokCat;
+                if (tiktokBrand) p.brand_tiktok = tiktokBrand;
+                
+                if (weightVal !== '') p.weight_g = parseInt(weightVal) || 0;
+                if (lenVal !== '') p.length_cm = parseInt(lenVal) || 0;
+                if (widVal !== '') p.width_cm = parseInt(widVal) || 0;
+                if (heiVal !== '') p.height_cm = parseInt(heiVal) || 0;
+
+                // Shipping channels
+                p.shipping_shopee = { ...p.shipping_shopee, ...bulkShipping };
+
+                // Handle base_sku prefix if supplied
+                if (skuPrefix !== '') {
+                    // Regenerate base SKU
+                    // Keep original code suffix, but change prefix
+                    // e.g. If current base SKU is "BJ-851", and prefix is "MYSTORE", make it "MYSTORE-851"
+                    let currentCode = '';
+                    const parts = p.base_sku.split('-');
+                    if (parts.length > 1) {
+                        currentCode = parts[1];
+                    } else {
+                        currentCode = p.base_sku;
+                    }
+                    p.base_sku = `${skuPrefix.toUpperCase()}-${currentCode}`;
+                }
+
+                // Variations stock and SKUs
+                p.variations.forEach(v => {
+                    if (stockVal !== '') v.stock = parseInt(stockVal) || 0;
+                    
+                    // Rebuild SKU based on updated base SKU
+                    const v1_safe = makeSkuSafe(v.variation_1_value);
+                    const v2_safe = makeSkuSafe(v.variation_2_value);
+                    
+                    let parts = [p.base_sku];
+                    if (v1_safe) parts.push(v1_safe);
+                    if (v2_safe) parts.push(v2_safe);
+                    v.sku = parts.join('-');
+                });
+            });
+
+            // Re-render
+            renderProductList();
+            showToast(`Đã áp dụng thay đổi thành công cho ${selectedProductIds.size} sản phẩm!`, 'success');
+            
+            // Go back to single view or clear selection
+            clearSelection();
+        }
+
+        async function exportData() {
+            // Save current product if in single edit mode
+            if (mode === 'single' && currentActiveProductId) {
+                saveCurrentProductChanges();
+            }
+
+            // Open export modal
+            const modal = document.getElementById('export-modal');
+            modal.classList.add('open');
+            
+            document.getElementById('modal-status-icon').className = 'modal-icon modal-icon-progress';
+            document.getElementById('modal-status-icon').innerHTML = `
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="animation: spin 2s linear infinite">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path>
+                </svg>
+            `;
+            document.getElementById('modal-title').innerText = 'Đang xuất file Excel...';
+            document.getElementById('modal-desc').innerText = 'Đang ghi thông tin sản phẩm đã tối ưu vào các bản mẫu hàng loạt của Shopee & TikTok.';
+            document.getElementById('modal-download-actions').style.display = 'none';
+
+            try {
+                const response = await fetch('/api/export', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(products),
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    
+                    // Success UI
+                    document.getElementById('modal-status-icon').className = 'modal-icon modal-icon-success';
+                    document.getElementById('modal-status-icon').innerHTML = `
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"></path>
+                        </svg>
+                    `;
+                    document.getElementById('modal-title').innerText = 'Xuất File Thành Công!';
+                    document.getElementById('modal-desc').innerHTML = `Các file Excel đã được xuất vào thư mục <strong>result/</strong> thành công.<br>Bạn có thể tải trực tiếp bên dưới:`;
+                    document.getElementById('modal-download-actions').style.display = 'flex';
+                    
+                    showToast('Đã kết xuất dữ liệu Excel thành công!', 'success');
+                } else {
+                    const err = await response.json();
+                    alert("Lỗi xuất file: " + err.detail);
+                    closeExportModal();
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Lỗi kết nối khi xuất file.");
+                closeExportModal();
+            }
+        }
+
+        function closeExportModal() {
+            document.getElementById('export-modal').classList.remove('open');
+        }
+
+        // Helpers
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function makeSkuSafe(text) {
+            if (!text) return "";
+            // Simple remove accent character maps
+            const from = "àáãảạăằắẳẵặâầấẩẫậèéẽẻẹêềếểễệđùúũủụưừứửựỳýỹỷỵòóõỏọôồốổỗộơờớởỡợìíĩỉị";
+            const to   = "aaaaaaaaaaaaaaaaaeeeeeeeeeeeduuuuuuuuuuuyyyyyoooooooooooooooooiiiii";
+            let res = text.toLowerCase();
+            for (let i = 0; i < from.length; i++) {
+                res = res.replaceAll(from[i], to[i]);
+            }
+            res = res.replace(/[^a-z0-9]/g, "");
+            return res.toUpperCase();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            const icon = type === 'success' 
+                ? `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
+                : `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 111.063.852l-.708 2.836a.75.75 0 001.063.852l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"></path></svg>`;
+
+            toast.innerHTML = `
+                ${icon}
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => toast.remove(), 500);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
